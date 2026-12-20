@@ -1,14 +1,19 @@
 use crate::util::{db_to_linear, linear_to_db, sanitize_sample, Biquad, BiquadMode, OnePoleSmoother};
 
-/// Input Hi-Z conditioning stage: gain trim, optional phase invert, Line-In Bright EQ,
-/// and an adaptive noise gate with 4 dB open/close hysteresis.
+/// Input Hi-Z conditioning stage tailored for onboard motherboard Line In (e.g. Realtek ALC897):
+/// gain trim, optional phase invert, sub-rumble HPF (65 Hz) + 50/60 Hz hum notches,
+/// Line-In Bright EQ compensating treble roll-off, and an adaptive noise gate with 4 dB hysteresis.
 pub struct InputConditioner {
     sample_rate: f32,
     gain_smoother: OnePoleSmoother,
     bright_mix: OnePoleSmoother,
+    hum_mix: OnePoleSmoother,
     gate_mix: OnePoleSmoother,
     phase_invert: bool,
     bright_eq: Biquad,
+    rumble_hpf: Biquad,
+    notch_50: Biquad,
+    notch_60: Biquad,
     gate_bypass: bool,
     open_thresh_db: f32,
     close_thresh_db: f32,
@@ -35,16 +40,27 @@ impl InputConditioner {
             },
             sr,
         );
+        let mut rumble_hpf = Biquad::new();
+        rumble_hpf.configure(BiquadMode::HighPass { freq_hz: 65.0, q: 0.707 }, sr);
+        let mut notch_50 = Biquad::new();
+        notch_50.configure(BiquadMode::Notch { freq_hz: 50.0, q: 12.0 }, sr);
+        let mut notch_60 = Biquad::new();
+        notch_60.configure(BiquadMode::Notch { freq_hz: 60.0, q: 12.0 }, sr);
+
         let mut s = Self {
             sample_rate: sr,
             gain_smoother: OnePoleSmoother::new(1.0, 5.0, sr),
             bright_mix: OnePoleSmoother::new(1.0, 10.0, sr),
+            hum_mix: OnePoleSmoother::new(1.0, 10.0, sr),
             gate_mix: OnePoleSmoother::new(1.0, 10.0, sr),
             phase_invert: false,
             bright_eq,
+            rumble_hpf,
+            notch_50,
+            notch_60,
             gate_bypass: false,
-            open_thresh_db: -55.0,
-            close_thresh_db: -59.0,
+            open_thresh_db: -54.0,
+            close_thresh_db: -58.0,
             env_coeff_attack: (-1.0 / (0.002 * sr)).exp(),
             env_coeff_release: (-1.0 / (0.050 * sr)).exp(),
             hold_samples: (0.045 * sr) as usize,
@@ -55,7 +71,7 @@ impl InputConditioner {
             gate_att_coeff: 0.0,
             gate_rel_coeff: 0.0,
         };
-        s.update(0.0, true, false, -55.0, 1.5, 45.0, 120.0, false);
+        s.update(0.0, true, true, false, -54.0, 1.5, 45.0, 120.0, false);
         s
     }
 
@@ -64,6 +80,7 @@ impl InputConditioner {
         &mut self,
         gain_db: f32,
         bright_eq: bool,
+        hum_filter: bool,
         phase_invert: bool,
         gate_thresh_db: f32,
         gate_attack_ms: f32,
@@ -74,6 +91,7 @@ impl InputConditioner {
         self.gain_smoother
             .set_target(db_to_linear(gain_db.clamp(-24.0, 24.0)));
         self.bright_mix.set_target(if bright_eq { 1.0 } else { 0.0 });
+        self.hum_mix.set_target(if hum_filter { 1.0 } else { 0.0 });
         self.phase_invert = phase_invert;
         self.gate_bypass = gate_bypass;
         self.gate_mix.set_target(if gate_bypass { 0.0 } else { 1.0 });
@@ -90,11 +108,23 @@ impl InputConditioner {
     }
 
     #[inline]
+    pub fn is_gate_open(&self) -> bool {
+        self.gate_bypass || self.gate_open
+    }
+
+    #[inline]
     pub fn process_sample(&mut self, x: f32) -> f32 {
         let mut s = sanitize_sample(x) * self.gain_smoother.next();
         if self.phase_invert {
             s = -s;
         }
+
+        // Sub-rumble HPF (65 Hz) + narrow 50 Hz / 60 Hz mains hum notch
+        let cleaned = self.notch_60.process(self.notch_50.process(self.rumble_hpf.process(s)));
+        let hm = self.hum_mix.next();
+        s = s * (1.0 - hm) + cleaned * hm;
+
+        // Compensate passive pickup into low-Z Line-In treble roll-off
         let bright = self.bright_eq.process(s);
         let bm = self.bright_mix.next();
         s = s * (1.0 - bm) + bright * bm;

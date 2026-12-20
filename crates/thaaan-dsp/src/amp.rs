@@ -2,7 +2,7 @@ use crate::oversample::Oversampler;
 use crate::params::{AmpModel, OversamplingFactor};
 use crate::util::{sanitize_sample, Biquad, BiquadMode, OnePoleSmoother};
 
-/// Three-model guitar amplifier head with HIIR minimum-phase oversampling (`1x/2x/4x`),
+/// Four-channel guitar amplifier head with HIIR minimum-phase oversampling (`1x/2x/4x`),
 /// TMB tone stack, Presence shelf, and Master volume.
 pub struct AmpHead {
     sample_rate: f32,
@@ -110,7 +110,13 @@ impl AmpHead {
                 let s1 = (s * drive + 0.07).tanh() - 0.07_f32.tanh();
                 (s1 * 1.8 - 0.04).tanh() + 0.04_f32.tanh()
             }
-            AmpModel::HighGain => {
+            AmpModel::Lead => {
+                let d1 = 3.0 + g * 19.0;
+                let s1 = (s * d1 + 0.09).tanh() - 0.09_f32.tanh();
+                let s2 = (s1 * 2.2 - 0.06).tanh() + 0.06_f32.tanh();
+                (s2 * 1.45).tanh()
+            }
+            AmpModel::Metal => {
                 let d1 = 4.0 + g * 28.0;
                 let s1 = (s * d1 + 0.12).tanh() - 0.12_f32.tanh();
                 let s2 = (s1 * 2.8 - 0.09).tanh() + 0.09_f32.tanh();
@@ -129,8 +135,8 @@ impl AmpHead {
 
         let pre = match self.model {
             AmpModel::Clean => x,
-            AmpModel::Crunch => self.pre_tight_hpf.process(x),
-            AmpModel::HighGain => self.inter_stage_hpf.process(self.pre_tight_hpf.process(x)),
+            AmpModel::Crunch | AmpModel::Lead => self.pre_tight_hpf.process(x),
+            AmpModel::Metal => self.inter_stage_hpf.process(self.pre_tight_hpf.process(x)),
         };
 
         let model = self.model;

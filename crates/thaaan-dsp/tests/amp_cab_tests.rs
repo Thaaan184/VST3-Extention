@@ -1,7 +1,7 @@
-use ampli_dsp::amp::AmpHead;
-use ampli_dsp::cab_ir::{builtin_factory_irs, PreparedIr, ZeroLatencyConvolver};
-use ampli_dsp::oversample::Oversampler;
-use ampli_dsp::params::{AmpModel, OversamplingFactor};
+use thaaan_dsp::amp::AmpHead;
+use thaaan_dsp::cab_ir::{builtin_factory_irs, PreparedIr, ZeroLatencyConvolver};
+use thaaan_dsp::oversample::Oversampler;
+use thaaan_dsp::params::{AmpModel, OversamplingFactor};
 
 #[test]
 fn convolver_has_zero_sample_impulse_latency_across_odd_144_frame_chunks() {
@@ -55,7 +55,7 @@ fn amp_models_and_4x_oversampling_suppress_aliasing_with_low_group_delay() {
     }
     assert!(impulse_peak_idx <= 6, "min-phase 4x oversampling group delay too high: {impulse_peak_idx}");
 
-    for model in [AmpModel::Clean, AmpModel::Crunch, AmpModel::HighGain] {
+    for model in [AmpModel::Clean, AmpModel::Crunch, AmpModel::Lead, AmpModel::Metal] {
         let mut amp = AmpHead::new(48_000.0);
         amp.set_model(model);
         amp.set_oversampling(OversamplingFactor::X4);

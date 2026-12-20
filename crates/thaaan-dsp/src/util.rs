@@ -90,6 +90,7 @@ pub enum BiquadMode {
     LowPass { freq_hz: f32, q: f32 },
     HighPass { freq_hz: f32, q: f32 },
     BandPass { freq_hz: f32, q: f32 },
+    Notch { freq_hz: f32, q: f32 },
     Peaking { freq_hz: f32, q: f32, gain_db: f32 },
     LowShelf { freq_hz: f32, q: f32, gain_db: f32 },
     HighShelf { freq_hz: f32, q: f32, gain_db: f32 },
@@ -157,6 +158,12 @@ impl Biquad {
                 let cos_w0 = w0.cos();
                 let alpha = w0.sin() / (2.0 * q.max(0.1));
                 (alpha, 0.0, -alpha, 1.0 + alpha, -2.0 * cos_w0, 1.0 - alpha)
+            }
+            BiquadMode::Notch { freq_hz, q } => {
+                let w0 = 2.0 * PI * freq_hz.clamp(10.0, nyq_limit) / sr;
+                let cos_w0 = w0.cos();
+                let alpha = w0.sin() / (2.0 * q.max(0.1));
+                (1.0, -2.0 * cos_w0, 1.0, 1.0 + alpha, -2.0 * cos_w0, 1.0 - alpha)
             }
             BiquadMode::Peaking { freq_hz, q, gain_db } => {
                 let w0 = 2.0 * PI * freq_hz.clamp(10.0, nyq_limit) / sr;

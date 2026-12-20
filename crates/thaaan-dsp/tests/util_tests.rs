@@ -1,4 +1,4 @@
-use ampli_dsp::util::{db_to_linear, linear_to_db, sanitize_sample, Biquad, BiquadMode, OnePoleSmoother};
+use thaaan_dsp::util::{db_to_linear, linear_to_db, sanitize_sample, Biquad, BiquadMode, OnePoleSmoother};
 
 #[test]
 fn sanitize_sample_flushes_non_finite_and_denormals() {
