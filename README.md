@@ -16,11 +16,11 @@ Unduh paket rilis terbaru dari halaman [Releases](https://github.com/Thaaan184/V
 
 ### Opsi A: Menggunakan Installer `.exe` (Disarankan)
 
-Unduh berkas `Thaaan-Amp-v1.1.0-x64-setup.exe`, lalu jalankan dengan izin administrator karena folder VST3 sistem berada di `Program Files`. Biarkan jalur mengarah ke `C:\Program Files\Common Files\VST3\ThaaanAmp.vst3` sampai selesai. Plugin ini dapat dihapus lewat *Installed apps*.
+Unduh berkas `Thaaan-Amp-v1.1.1-x64-setup.exe`, lalu jalankan dengan izin administrator karena folder VST3 sistem berada di `Program Files`. Biarkan jalur mengarah ke `C:\Program Files\Common Files\VST3\ThaaanAmp.vst3` sampai selesai. Plugin ini dapat dihapus lewat *Installed apps*.
 
 ### Opsi B: Pemasangan Manual dari `.zip`
 
-1. Unduh dan ekstrak `Thaaan-Amp-v1.1.0-win64-vst3.zip` ke folder sementara, lalu salin folder `ThaaanAmp.vst3` ke dalam `C:\Program Files\Common Files\VST3\`.
+1. Unduh dan ekstrak `Thaaan-Amp-v1.1.1-win64-vst3.zip` ke folder sementara, lalu salin folder `ThaaanAmp.vst3` ke dalam `C:\Program Files\Common Files\VST3\`.
 2. Pastikan struktur akhir di dalamnya adalah `C:\Program Files\Common Files\VST3\ThaaanAmp.vst3\Contents\x86_64-win\ThaaanAmp.vst3`.
 
 ## Langkah 2: Memasang di Thaaan Host (Voicemeeter Banana / Potato)

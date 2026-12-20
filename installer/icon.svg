@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="1024" height="1024">
+  <defs>
+    <clipPath id="dialClip">
+      <circle cx="1024" cy="1024" r="615"/>
+    </clipPath>
+  </defs>
+  <rect x="107" y="107" width="1834" height="1834" rx="369" fill="#15171A" stroke="#313640" stroke-width="22"/>
+  <circle cx="1024" cy="1024" r="665" fill="#101113" stroke="#434957" stroke-width="30"/>
+  <circle cx="1024" cy="1024" r="615" fill="#22252B"/>
+  <polygon fill="#E59538" clip-path="url(#dialClip)" points="1155.6,690.1 1247.4,743.1 1389.9,496.2 1298.1,443.2"/>
+  <polygon fill="#EAECEF" points="758,824 1290,824 1290,960 1262,988 1106,988 1106,1308 1070,1344 978,1344 942,1308 942,988 786,988 758,960"/>
+</svg>
