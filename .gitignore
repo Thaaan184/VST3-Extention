@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+*.log
+*.tmp
+*.zip
+*.wav
+/release
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.pdb
