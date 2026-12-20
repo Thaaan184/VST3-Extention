@@ -201,35 +201,44 @@ impl Default for ThaaanAmpParams {
                 0.30,
                 FloatRange::Linear { min: 0.0, max: 1.0 },
             )
+            .with_unit("%")
             .with_value_to_string(formatters::v2s_f32_percentage(0))
             .with_string_to_value(formatters::s2v_f32_percentage()),
 
             od_bypass: BoolParam::new("Overdrive Bypass", true),
             od_drive: FloatParam::new("OD Drive", 0.30, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             od_tone: FloatParam::new("OD Tone", 0.55, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
 
             amp_bypass: BoolParam::new("Amp Bypass", false),
             amp_channel: EnumParam::new("Amp Channel", AmpChannel::Clean),
             amp_gain: FloatParam::new("Amp Gain", 0.34, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             amp_bass: FloatParam::new("Bass", 0.48, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             amp_mid: FloatParam::new("Mid", 0.54, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             amp_treble: FloatParam::new("Treble", 0.66, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             amp_presence: FloatParam::new("Presence", 0.60, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             amp_master: FloatParam::new("Master", 0.78, FloatRange::Linear { min: 0.0, max: 1.2 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
 
@@ -238,6 +247,7 @@ impl Default for ThaaanAmpParams {
 
             chorus_bypass: BoolParam::new("Chorus Bypass", true),
             chorus_mix: FloatParam::new("Chorus Mix", 0.22, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
 
@@ -254,17 +264,21 @@ impl Default for ThaaanAmpParams {
                 0.28,
                 FloatRange::Linear { min: 0.0, max: 0.85 },
             )
+            .with_unit("%")
             .with_value_to_string(formatters::v2s_f32_percentage(0))
             .with_string_to_value(formatters::s2v_f32_percentage()),
             delay_mix: FloatParam::new("Delay Mix", 0.18, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
 
             reverb_bypass: BoolParam::new("Reverb Bypass", false),
             reverb_size: FloatParam::new("Reverb Size", 0.38, FloatRange::Linear { min: 0.1, max: 0.95 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             reverb_mix: FloatParam::new("Reverb Mix", 0.16, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_unit("%")
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
 

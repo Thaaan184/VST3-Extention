@@ -2,6 +2,8 @@
 resolver = "2"
 members = [
     "crates/thaaan-dsp",
+    "plugins/thaaan-amp",
+    "xtask",
 ]
 
 [profile.release]

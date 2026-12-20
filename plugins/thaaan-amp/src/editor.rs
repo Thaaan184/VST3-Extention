@@ -118,7 +118,7 @@ fn draw_editor(
 
     // Top rack bar
     egui::TopBottomPanel::top("rack_header")
-        .exact_height(52.0)
+        .exact_height(50.0)
         .frame(
             egui::Frame::NONE
                 .fill(BG_SURFACE)
@@ -211,10 +211,10 @@ fn draw_editor(
             let gap = 10.0_f32;
 
             // ROW 1: Input / Hi-Z | Compressor | Overdrive
-            let r1_h = 152.0_f32;
+            let r1_h = 148.0_f32;
             let w_input = ((full_w - gap * 2.0) * 0.49).floor();
-            let w_comp = ((full_w - gap * 2.0) * 0.20).floor();
-            let w_od = full_w - gap * 2.0 - w_input - w_comp;
+            let w_comp = ((full_w - gap * 2.0) * 0.19).floor();
+            let w_od = (full_w - gap * 2.0 - w_input - w_comp).floor();
 
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
@@ -223,20 +223,20 @@ fn draw_editor(
                 rack_panel(ui, w_input, r1_h, |ui| {
                     let gate_open = ui_state.gate_open.load(Ordering::Relaxed);
                     panel_header_simple(ui, "INPUT / HI-Z LINE-IN", Some(("GATE", gate_open, SIGNAL_OK)));
-                    ui.add_space(6.0);
+                    ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 14.0;
-                        draw_meter_column(ui, "IN", view.in_meter, 108.0);
+                        ui.spacing_mut().item_spacing.x = 12.0;
+                        draw_meter_column(ui, "IN", view.in_meter, 74.0);
                         param_knob(ui, setter, &params.input_gain_db, "GAIN", 22.0, true);
                         param_knob(ui, setter, &params.gate_thresh_db, "GATE", 22.0, !params.gate_bypass.value());
                         ui.add_space(4.0);
                         ui.vertical(|ui| {
-                            ui.spacing_mut().item_spacing.y = 7.0;
-                            ui.add_space(4.0);
-                            led_toggle_btn(ui, setter, &params.input_bright_eq, "HI-Z BRIGHT", ACCENT_AMBER, 132.0);
-                            led_toggle_btn(ui, setter, &params.input_hum_filter, "HUM 50/60 HZ", ACCENT_AMBER, 132.0);
+                            ui.spacing_mut().item_spacing.y = 6.0;
+                            ui.add_space(2.0);
+                            led_toggle_btn(ui, setter, &params.input_bright_eq, "HI-Z BRIGHT", ACCENT_AMBER, 134.0);
+                            led_toggle_btn(ui, setter, &params.input_hum_filter, "HUM 50/60 HZ", ACCENT_AMBER, 134.0);
                             let gate_on = !params.gate_bypass.value();
-                            if raw_led_btn(ui, "NOISE GATE", gate_on, SIGNAL_OK, 132.0).clicked() {
+                            if raw_led_btn(ui, "NOISE GATE", gate_on, SIGNAL_OK, 134.0).clicked() {
                                 toggle_bool(setter, &params.gate_bypass, params.gate_bypass.value());
                             }
                         });
@@ -248,8 +248,8 @@ fn draw_editor(
                 rack_panel(ui, w_comp, r1_h, |ui| {
                     panel_header_bypass(ui, "COMPRESSOR", setter, &params.comp_bypass);
                     ui.add_space(12.0);
-                    ui.centered_and_justified(|ui| {
-                        param_knob(ui, setter, &params.comp_amount, "AMOUNT", 26.0, comp_on);
+                    ui.vertical_centered(|ui| {
+                        param_knob(ui, setter, &params.comp_amount, "AMOUNT", 24.0, comp_on);
                     });
                 });
 
@@ -258,13 +258,16 @@ fn draw_editor(
                 rack_panel(ui, w_od, r1_h, |ui| {
                     panel_header_bypass(ui, "OVERDRIVE", setter, &params.od_bypass);
                     ui.add_space(12.0);
+                    let kb = ui.available_width() / 2.0;
                     ui.horizontal(|ui| {
-                        let avail = ui.available_width();
-                        let pad = ((avail - 150.0) * 0.5).max(4.0);
-                        ui.add_space(pad);
-                        param_knob(ui, setter, &params.od_drive, "DRIVE", 25.0, od_on);
-                        ui.add_space(18.0);
-                        param_knob(ui, setter, &params.od_tone, "TONE", 25.0, od_on);
+                        ui.spacing_mut().item_spacing.x = 0.0;
+                        for (p, lbl) in [(&params.od_drive, "DRIVE"), (&params.od_tone, "TONE")] {
+                            ui.allocate_ui_with_layout(
+                                Vec2::new(kb, 92.0),
+                                Layout::top_down(Align::Center),
+                                |ui| param_knob(ui, setter, p, lbl, 24.0, od_on),
+                            );
+                        }
                     });
                 });
             });
@@ -272,9 +275,9 @@ fn draw_editor(
             ui.add_space(gap);
 
             // ROW 2: Amp Head | Cabinet IR
-            let r2_h = 172.0_f32;
-            let w_amp = ((full_w - gap) * 0.67).floor();
-            let w_cab = full_w - gap - w_amp;
+            let r2_h = 166.0_f32;
+            let w_amp = ((full_w - gap) * 0.65).floor();
+            let w_cab = (full_w - gap - w_amp).floor();
 
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
@@ -289,7 +292,7 @@ fn draw_editor(
                                 .strong()
                                 .color(if amp_on { TEXT_PRIMARY } else { TEXT_MUTED }),
                         );
-                        ui.add_space(14.0);
+                        ui.add_space(10.0);
                         let cur_ch = params.amp_channel.value();
                         for (ch, lbl) in [
                             (AmpChannel::Clean, "CLEAN"),
@@ -307,7 +310,7 @@ fn draw_editor(
                             .fill(if active { ACCENT_AMBER_DIM } else { BG_RECESSED })
                             .stroke(Stroke::new(1.0_f32, if active { ACCENT_AMBER } else { BORDER_SUBTLE }))
                             .corner_radius(CornerRadius::same(4))
-                            .min_size(Vec2::new(62.0, 22.0));
+                            .min_size(Vec2::new(60.0, 22.0));
                             if ui.add(btn).clicked() {
                                 set_enum(setter, &params.amp_channel, ch);
                             }
@@ -317,8 +320,9 @@ fn draw_editor(
                         });
                     });
                     ui.add_space(16.0);
+                    let knob_box = ui.available_width() / 6.0;
                     ui.horizontal(|ui| {
-                        let knob_box = ui.available_width() / 6.0;
+                        ui.spacing_mut().item_spacing.x = 0.0;
                         for (p, lbl) in [
                             (&params.amp_gain, "GAIN"),
                             (&params.amp_bass, "BASS"),
@@ -328,11 +332,9 @@ fn draw_editor(
                             (&params.amp_master, "MASTER"),
                         ] {
                             ui.allocate_ui_with_layout(
-                                Vec2::new(knob_box, 108.0),
+                                Vec2::new(knob_box, 102.0),
                                 Layout::top_down(Align::Center),
-                                |ui| {
-                                    param_knob(ui, setter, p, lbl, 26.0, amp_on);
-                                },
+                                |ui| param_knob(ui, setter, p, lbl, 24.0, amp_on),
                             );
                         }
                     });
@@ -342,9 +344,10 @@ fn draw_editor(
                 let cab_on = !params.cab_bypass.value();
                 rack_panel(ui, w_cab, r2_h, |ui| {
                     panel_header_bypass(ui, "CABINET IR", setter, &params.cab_bypass);
-                    ui.add_space(10.0);
+                    ui.add_space(5.0);
                     let cur_cab = params.cab_select.value();
-                    let btn_w = (ui.available_width() - 6.0) * 0.5;
+                    let inner_w = ui.available_width();
+                    let btn_w = ((inner_w - 6.0) * 0.5).floor();
                     let cabs = [
                         CabSelect::OpenClean1x12,
                         CabSelect::VintageBritish4x12,
@@ -353,11 +356,12 @@ fn draw_editor(
                     ];
                     for pair in cabs.chunks(2) {
                         ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
                             for cab in pair {
                                 let active = cur_cab == *cab && cab_on;
                                 let btn = egui::Button::new(
                                     egui::RichText::new(cab.short_label())
-                                        .size(10.5)
+                                        .size(10.0)
                                         .color(if active { TEXT_PRIMARY } else { TEXT_SECONDARY }),
                                 )
                                 .fill(if active { ACCENT_AMBER_DIM } else { BG_RECESSED })
@@ -366,7 +370,7 @@ fn draw_editor(
                                     if active { ACCENT_AMBER } else { BORDER_SUBTLE },
                                 ))
                                 .corner_radius(CornerRadius::same(4))
-                                .min_size(Vec2::new(btn_w, 28.0));
+                                .min_size(Vec2::new(btn_w, 22.0));
                                 if ui.add(btn).clicked() {
                                     set_enum(setter, &params.cab_select, *cab);
                                     if *cab != CabSelect::CustomWav {
@@ -378,17 +382,17 @@ fn draw_editor(
                             }
                         });
                     }
-                    ui.add_space(6.0);
+                    ui.add_space(2.0);
                     let load_btn = egui::Button::new(
                         egui::RichText::new("Load Custom .WAV IR")
-                            .size(10.5)
+                            .size(10.0)
                             .strong()
                             .color(TEXT_PRIMARY),
                     )
                     .fill(BG_CONTROL)
                     .stroke(Stroke::new(1.0_f32, BORDER_SUBTLE))
                     .corner_radius(CornerRadius::same(4))
-                    .min_size(Vec2::new(ui.available_width(), 26.0));
+                    .min_size(Vec2::new(inner_w, 22.0));
                     if ui.add(load_btn).clicked() {
                         if let Some(path) = rfd::FileDialog::new()
                             .add_filter("Impulse Response WAV", &["wav"])
@@ -412,20 +416,20 @@ fn draw_editor(
                             }
                         }
                     }
-                    ui.add_space(4.0);
+                    ui.add_space(3.0);
                     let status_text = ui_state.ir_status.lock().clone();
                     let is_err = ui_state.ir_is_error.load(Ordering::Relaxed);
                     egui::Frame::NONE
                         .fill(BG_RECESSED)
                         .stroke(Stroke::new(1.0_f32, if is_err { SIGNAL_CLIP } else { BORDER_SUBTLE }))
                         .corner_radius(CornerRadius::same(4))
-                        .inner_margin(egui::Margin::symmetric(8, 5))
+                        .inner_margin(egui::Margin::symmetric(8, 4))
                         .show(ui, |ui| {
-                            ui.set_width(ui.available_width());
+                            ui.set_width((inner_w - 18.0).max(0.0));
                             ui.add(
                                 egui::Label::new(
                                     egui::RichText::new(status_text)
-                                        .size(10.0)
+                                        .size(9.5)
                                         .color(if is_err { SIGNAL_CLIP } else { TEXT_SECONDARY }),
                                 )
                                 .truncate(),
@@ -437,11 +441,11 @@ fn draw_editor(
             ui.add_space(gap);
 
             // ROW 3: Chorus | Delay | Reverb | Output
-            let r3_h = ui.available_height().max(138.0);
-            let w_cho = ((full_w - gap * 3.0) * 0.16).floor();
-            let w_dly = ((full_w - gap * 3.0) * 0.33).floor();
+            let r3_h = 150.0_f32;
+            let w_cho = ((full_w - gap * 3.0) * 0.14).floor();
+            let w_dly = ((full_w - gap * 3.0) * 0.34).floor();
             let w_rev = ((full_w - gap * 3.0) * 0.24).floor();
-            let w_out = full_w - gap * 3.0 - w_cho - w_dly - w_rev;
+            let w_out = (full_w - gap * 3.0 - w_cho - w_dly - w_rev).floor();
 
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
@@ -449,25 +453,26 @@ fn draw_editor(
                 let cho_on = !params.chorus_bypass.value();
                 rack_panel(ui, w_cho, r3_h, |ui| {
                     panel_header_bypass(ui, "CHORUS", setter, &params.chorus_bypass);
-                    ui.add_space(10.0);
+                    ui.add_space(12.0);
                     ui.vertical_centered(|ui| {
-                        param_knob(ui, setter, &params.chorus_mix, "MIX", 23.0, cho_on);
+                        param_knob(ui, setter, &params.chorus_mix, "MIX", 22.0, cho_on);
                     });
                 });
 
                 let dly_on = !params.delay_bypass.value();
                 rack_panel(ui, w_dly, r3_h, |ui| {
                     panel_header_bypass(ui, "DELAY", setter, &params.delay_bypass);
-                    ui.add_space(10.0);
+                    ui.add_space(12.0);
                     let kb = ui.available_width() / 3.0;
                     ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 0.0;
                         for (p, lbl) in [
                             (&params.delay_time_ms, "TIME"),
                             (&params.delay_feedback, "FDBK"),
                             (&params.delay_mix, "MIX"),
                         ] {
                             ui.allocate_ui_with_layout(
-                                Vec2::new(kb, 94.0),
+                                Vec2::new(kb, 90.0),
                                 Layout::top_down(Align::Center),
                                 |ui| param_knob(ui, setter, p, lbl, 22.0, dly_on),
                             );
@@ -478,15 +483,16 @@ fn draw_editor(
                 let rev_on = !params.reverb_bypass.value();
                 rack_panel(ui, w_rev, r3_h, |ui| {
                     panel_header_bypass(ui, "REVERB", setter, &params.reverb_bypass);
-                    ui.add_space(10.0);
+                    ui.add_space(12.0);
                     let kb = ui.available_width() / 2.0;
                     ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 0.0;
                         for (p, lbl) in [
                             (&params.reverb_size, "SIZE"),
                             (&params.reverb_mix, "MIX"),
                         ] {
                             ui.allocate_ui_with_layout(
-                                Vec2::new(kb, 94.0),
+                                Vec2::new(kb, 90.0),
                                 Layout::top_down(Align::Center),
                                 |ui| param_knob(ui, setter, p, lbl, 22.0, rev_on),
                             );
@@ -496,22 +502,21 @@ fn draw_editor(
 
                 let lim_hit = ui_state.limiter_active.load(Ordering::Relaxed);
                 rack_panel(ui, w_out, r3_h, |ui| {
-                    panel_header_simple(ui, "OUTPUT (-0.3 dB LIM)", Some(("LIM", lim_hit, SIGNAL_CLIP)));
-                    ui.add_space(8.0);
+                    panel_header_simple(ui, "OUTPUT  -0.3 dB", Some(("LIM", lim_hit, SIGNAL_CLIP)));
+                    ui.add_space(10.0);
                     ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 12.0;
+                        ui.spacing_mut().item_spacing.x = 10.0;
+                        param_knob(ui, setter, &params.output_gain_db, "LEVEL", 22.0, true);
                         ui.add_space(4.0);
-                        param_knob(ui, setter, &params.output_gain_db, "LEVEL", 24.0, true);
-                        ui.add_space(8.0);
-                        draw_meter_column(ui, "L", view.out_meter_l, 86.0);
-                        draw_meter_column(ui, "R", view.out_meter_r, 86.0);
+                        draw_meter_column(ui, "L", view.out_meter_l, 74.0);
+                        draw_meter_column(ui, "R", view.out_meter_r, 74.0);
                         let pk_db = linear_to_db_str(view.out_meter_l.max(view.out_meter_r));
                         ui.vertical(|ui| {
-                            ui.add_space(26.0);
+                            ui.add_space(24.0);
                             ui.label(egui::RichText::new("PEAK").size(9.0).color(TEXT_MUTED));
                             ui.label(
                                 egui::RichText::new(pk_db)
-                                    .size(11.0)
+                                    .size(10.5)
                                     .monospace()
                                     .color(TEXT_PRIMARY),
                             );
@@ -541,11 +546,11 @@ fn draw_tuner_bay(ui: &mut egui::Ui, state: &SharedUiState) {
         .corner_radius(CornerRadius::same(4))
         .inner_margin(egui::Margin::symmetric(10, 4))
         .show(ui, |ui| {
-            ui.set_min_size(Vec2::new(178.0, 26.0));
-            ui.horizontal(|ui| {
+            ui.set_min_size(Vec2::new(178.0, 22.0));
+            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 ui.label(
                     egui::RichText::new(note_str)
-                        .size(15.0)
+                        .size(14.5)
                         .strong()
                         .monospace()
                         .color(if !locked {
@@ -557,7 +562,6 @@ fn draw_tuner_bay(ui: &mut egui::Ui, state: &SharedUiState) {
                         }),
                 );
                 ui.add_space(6.0);
-                // Horizontal cents indicator
                 let (bar_rect, _) = ui.allocate_exact_size(Vec2::new(78.0, 12.0), Sense::hover());
                 let painter = ui.painter();
                 painter.rect_filled(bar_rect, 2.0, Color32::from_rgb(0x18, 0x1A, 0x1E));
@@ -576,7 +580,7 @@ fn draw_tuner_bay(ui: &mut egui::Ui, state: &SharedUiState) {
                         col,
                     );
                 }
-                ui.add_space(4.0);
+                ui.add_space(6.0);
                 let cents_txt = if locked {
                     format!("{:+.0}c", cents)
                 } else {
@@ -593,16 +597,22 @@ fn draw_tuner_bay(ui: &mut egui::Ui, state: &SharedUiState) {
 }
 
 fn rack_panel(ui: &mut egui::Ui, width: f32, height: f32, add_contents: impl FnOnce(&mut egui::Ui)) {
-    egui::Frame::NONE
-        .fill(BG_SURFACE)
-        .stroke(Stroke::new(1.0_f32, BORDER_SUBTLE))
-        .corner_radius(CornerRadius::same(6))
-        .inner_margin(egui::Margin::symmetric(12, 10))
-        .show(ui, |ui| {
-            ui.set_min_size(Vec2::new((width - 24.0).max(0.0), (height - 20.0).max(0.0)));
-            ui.set_max_size(Vec2::new((width - 24.0).max(0.0), (height - 20.0).max(0.0)));
-            ui.vertical(add_contents);
-        });
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
+    ui.painter().rect(
+        rect,
+        6.0,
+        BG_SURFACE,
+        Stroke::new(1.0_f32, BORDER_SUBTLE),
+        StrokeKind::Inside,
+    );
+    let inner = rect.shrink2(Vec2::new(12.0, 10.0));
+    let mut child = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::top_down(Align::LEFT)),
+    );
+    child.set_clip_rect(inner);
+    add_contents(&mut child);
 }
 
 fn panel_header_simple(ui: &mut egui::Ui, title: &str, led: Option<(&str, bool, Color32)>) {
